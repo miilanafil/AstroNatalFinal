@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
+import { 
   View,
   Text,
   TouchableOpacity,
@@ -18,20 +18,12 @@ import {
 } from '../services/authService';
 
 export default function EmailVerificationScreen({ navigation }: any) {
-  const { isDark, toggleTheme } = useTheme();
+  const { colors } = useTheme();
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [userEmail, setUserEmail] = useState('');
 
-  const themeColors = {
-    background: isDark ? '#0a0a0a' : '#f8f9fa',
-    text: isDark ? '#ffffff' : '#2d3436',
-    secondaryText: isDark ? '#b2bec3' : '#636e72',
-    card: isDark ? '#1a1a1a' : '#ffffff',
-    border: isDark ? '#333333' : '#e1e8ed',
-  };
-
-  const styles = createStyles(themeColors);
+  const styles = createStyles(colors);
 
   useEffect(() => {
     const user = getCurrentUser();
@@ -94,10 +86,11 @@ export default function EmailVerificationScreen({ navigation }: any) {
     <ScrollView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>📧 Подтверждение Email</Text>
-        <TouchableOpacity style={styles.themeToggle} onPress={toggleTheme}>
-          <Text style={styles.themeToggleText}>
-            {isDark ? '☀️' : '🌙'}
-          </Text>
+        <TouchableOpacity 
+          style={styles.profileButton}
+          onPress={() => navigation.navigate('Profile')}
+        >
+          <Text style={styles.profileButtonText}>👤</Text>
         </TouchableOpacity>
       </View>
 
@@ -154,7 +147,7 @@ export default function EmailVerificationScreen({ navigation }: any) {
           disabled={resending}
         >
           {resending ? (
-            <ActivityIndicator color="#6c5ce7" />
+            <ActivityIndicator color={colors.primary} />
           ) : (
             <Text style={styles.resendButtonText}>
               📤 Отправить письмо повторно
@@ -176,7 +169,7 @@ export default function EmailVerificationScreen({ navigation }: any) {
 const createStyles = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   header: {
     flexDirection: 'row',
@@ -191,13 +184,19 @@ const createStyles = (colors: any) => StyleSheet.create({
     color: colors.text,
     flex: 1,
   },
-  themeToggle: {
-    padding: 10,
+  profileButton: {
+    backgroundColor: 'rgba(108, 92, 231, 0.2)',
+    width: 40,
+    height: 40,
     borderRadius: 20,
-    backgroundColor: colors.card,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(108, 92, 231, 0.5)',
   },
-  themeToggleText: {
+  profileButtonText: {
     fontSize: 20,
+    color: colors.text,
   },
   content: {
     padding: 20,
@@ -218,14 +217,14 @@ const createStyles = (colors: any) => StyleSheet.create({
   },
   emailText: {
     fontSize: 18,
-    color: '#6c5ce7',
+    color: colors.primary,
     fontWeight: '600',
     marginBottom: 20,
     textAlign: 'center',
   },
   description: {
     fontSize: 16,
-    color: colors.secondaryText,
+    color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 22,
     marginBottom: 30,
@@ -245,12 +244,12 @@ const createStyles = (colors: any) => StyleSheet.create({
   },
   step: {
     fontSize: 14,
-    color: colors.secondaryText,
+    color: colors.textSecondary,
     marginBottom: 8,
     paddingLeft: 10,
   },
   emailButton: {
-    backgroundColor: '#6c5ce7',
+    backgroundColor: colors.primary,
     padding: 16,
     borderRadius: 12,
     alignItems: 'center',
@@ -263,7 +262,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     fontWeight: 'bold',
   },
   checkButton: {
-    backgroundColor: '#00b894',
+    backgroundColor: colors.success,
     padding: 16,
     borderRadius: 12,
     alignItems: 'center',
@@ -283,11 +282,10 @@ const createStyles = (colors: any) => StyleSheet.create({
     marginBottom: 20,
     width: '100%',
     borderWidth: 2,
-    //kkkk
-    borderColor: '#6c5ce7',
+    borderColor: colors.primary,
   },
   resendButtonText: {
-    color: '#6c5ce7',
+    color: colors.primary,
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -296,7 +294,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     alignItems: 'center',
   },
   logoutButtonText: {
-    color: colors.secondaryText,
+    color: colors.textSecondary,
     fontSize: 14,
   },
 });

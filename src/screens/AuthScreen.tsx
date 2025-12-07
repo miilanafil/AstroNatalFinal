@@ -21,20 +21,10 @@ import {
   AuthResult,
   PasswordResetResult
 } from '../services/authService';
-
-// Фиксированные цвета для космической темы
-const colors = {
-  primary: '#6c5ce7',
-  primaryLight: '#a29bfe',
-  background: 'transparent',
-  card: 'rgba(26, 26, 46, 0.95)',
-  text: '#ffffff',
-  textSecondary: '#b2bec3',
-  border: '#404040',
-  error: '#e74c3c',
-};
+import { useTheme } from '../context/ThemeContext';
 
 export default function AuthScreen({ navigation }: any) {
+  const { colors } = useTheme();
   const [isLogin, setIsLogin] = useState(true);
   const [formData, setFormData] = useState({
     email: '',
@@ -227,6 +217,8 @@ export default function AuthScreen({ navigation }: any) {
     return styles.input;
   };
 
+  const styles = createStyles(colors);
+
   return (
     <View style={styles.container}>
       <KeyboardAvoidingView 
@@ -398,7 +390,7 @@ export default function AuthScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: 'transparent',

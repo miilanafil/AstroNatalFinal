@@ -21,7 +21,7 @@ import { useTheme } from '../context/ThemeContext';
 import { searchCities, CityInfo, getCurrentLocation, testGeoapifyAPI } from '../services/geoService';
 
 export default function BirthDataScreen({ navigation }: any) {
-  const { isDark, toggleTheme } = useTheme();
+  const { colors } = useTheme();
   const [birthData, setBirthData] = useState<BirthData>({
     date: new Date(2000, 0, 1),
     time: '12:00',
@@ -37,16 +37,7 @@ export default function BirthDataScreen({ navigation }: any) {
   const [isSearching, setIsSearching] = useState(false);
   const [apiAvailable, setApiAvailable] = useState(true);
 
-  const themeColors = {
-    background: isDark ? '#0a0a0a' : '#f8f9fa',
-    text: isDark ? '#ffffff' : '#2d3436',
-    secondaryText: isDark ? '#b2bec3' : '#636e72',
-    card: isDark ? '#1a1a1a' : '#ffffff',
-    border: isDark ? '#333333' : '#e1e8ed',
-    inputBackground: isDark ? '#2d2d2d' : '#ffffff',
-  };
-
-  const styles = createStyles(themeColors);
+  const styles = createStyles(colors);
 
   // Проверка API при загрузке
   useEffect(() => {
@@ -198,11 +189,6 @@ export default function BirthDataScreen({ navigation }: any) {
       {/* Хедер */}
       <View style={styles.header}>
         <Text style={styles.title}>🎯 Введите данные о рождении</Text>
-        <TouchableOpacity style={styles.themeToggle} onPress={toggleTheme}>
-          <Text style={styles.themeToggleText}>
-            {isDark ? '☀️' : '🌙'}
-          </Text>
-        </TouchableOpacity>
       </View>
 
       {!apiAvailable && (
@@ -239,7 +225,7 @@ export default function BirthDataScreen({ navigation }: any) {
       <TextInput
         style={styles.input}
         placeholder="ЧЧ:ММ (например, 14:30)"
-        placeholderTextColor={themeColors.secondaryText}
+        placeholderTextColor={colors.textSecondary}
         value={birthData.time}
         onChangeText={(text) => setBirthData({ ...birthData, time: text })}
       />
@@ -272,11 +258,12 @@ export default function BirthDataScreen({ navigation }: any) {
       </View>
 
       <View style={styles.buttonContainer}>
-        <Button 
-          title="✨ Рассчитать натальную карту" 
+        <TouchableOpacity 
+          style={styles.calculateButton}
           onPress={handleCalculate}
-          color="#6c5ce7"
-        />
+        >
+          <Text style={styles.calculateButtonText}>✨ Рассчитать натальную карту</Text>
+        </TouchableOpacity>
       </View>
 
       <TouchableOpacity 
@@ -284,6 +271,13 @@ export default function BirthDataScreen({ navigation }: any) {
         onPress={() => navigation.navigate('History')}
       >
         <Text style={styles.historyButtonText}>📚 История моих расчетов</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity 
+        style={styles.profileButton}
+        onPress={() => navigation.navigate('Profile')}
+      >
+        <Text style={styles.profileButtonText}>👤 Мой профиль</Text>
       </TouchableOpacity>
 
       {/* Модальное окно поиска городов */}
@@ -308,7 +302,7 @@ export default function BirthDataScreen({ navigation }: any) {
             <TextInput
               style={styles.searchInput}
               placeholder="Введите название города..."
-              placeholderTextColor={themeColors.secondaryText}
+              placeholderTextColor={colors.textSecondary}
               value={cityQuery}
               onChangeText={setCityQuery}
               autoFocus
@@ -324,7 +318,7 @@ export default function BirthDataScreen({ navigation }: any) {
 
           {isSearching ? (
             <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color="#6c5ce7" />
+              <ActivityIndicator size="large" color={colors.primary} />
               <Text style={styles.loadingText}>Поиск городов...</Text>
             </View>
           ) : (
@@ -352,7 +346,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   header: {
     flexDirection: 'row',
@@ -366,16 +360,8 @@ const createStyles = (colors: any) => StyleSheet.create({
     color: colors.text,
     flex: 1,
   },
-  themeToggle: {
-    padding: 10,
-    borderRadius: 20,
-    backgroundColor: colors.card,
-  },
-  themeToggleText: {
-    fontSize: 20,
-  },
   warningBox: {
-    backgroundColor: '#fff3cd',
+    backgroundColor: 'rgba(255, 193, 7, 0.2)',
     padding: 12,
     borderRadius: 8,
     borderLeftWidth: 4,
@@ -383,7 +369,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     marginBottom: 20,
   },
   warningText: {
-    color: '#856404',
+    color: '#ffc107',
     fontSize: 14,
   },
   label: {
@@ -394,22 +380,22 @@ const createStyles = (colors: any) => StyleSheet.create({
   },
   dateButton: {
     height: 50,
-    borderColor: '#6c5ce7',
+    borderColor: colors.primary,
     borderWidth: 2,
     marginBottom: 20,
     paddingHorizontal: 15,
     borderRadius: 10,
     justifyContent: 'center',
-    backgroundColor: colors.inputBackground,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
   dateButtonText: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#6c5ce7',
+    color: colors.primary,
   },
   dateHint: {
     fontSize: 12,
-    color: colors.secondaryText,
+    color: colors.textSecondary,
     marginTop: 2,
   },
   input: {
@@ -420,27 +406,27 @@ const createStyles = (colors: any) => StyleSheet.create({
     paddingHorizontal: 15,
     borderRadius: 10,
     fontSize: 16,
-    backgroundColor: colors.inputBackground,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
     color: colors.text,
   },
   cityInput: {
     height: 50,
-    borderColor: '#6c5ce7',
+    borderColor: colors.primary,
     borderWidth: 2,
     marginBottom: 20,
     paddingHorizontal: 15,
     borderRadius: 10,
     justifyContent: 'center',
-    backgroundColor: colors.inputBackground,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
   cityInputText: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#6c5ce7',
+    color: colors.primary,
   },
   cityHint: {
     fontSize: 12,
-    color: colors.secondaryText,
+    color: colors.textSecondary,
     marginTop: 2,
   },
   coordsContainer: {
@@ -454,7 +440,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   },
   coordLabel: {
     fontSize: 12,
-    color: colors.secondaryText,
+    color: colors.textSecondary,
     marginBottom: 5,
   },
   coordText: {
@@ -464,7 +450,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 8,
     fontSize: 14,
-    backgroundColor: colors.inputBackground,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
     color: colors.text,
     textAlign: 'center',
     lineHeight: 40,
@@ -473,15 +459,40 @@ const createStyles = (colors: any) => StyleSheet.create({
     marginTop: 10,
     marginBottom: 15,
   },
+  calculateButton: {
+    backgroundColor: colors.primary,
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  calculateButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
   historyButton: {
-    backgroundColor: '#00b894',
+    backgroundColor: colors.success,
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  historyButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  profileButton: {
+    backgroundColor: colors.cardLight,
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',
     marginBottom: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
-  historyButtonText: {
-    color: '#fff',
+  profileButtonText: {
+    color: colors.text,
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -521,12 +532,12 @@ const createStyles = (colors: any) => StyleSheet.create({
     paddingHorizontal: 15,
     borderRadius: 10,
     fontSize: 16,
-    backgroundColor: colors.inputBackground,
+    backgroundColor: colors.card,
     color: colors.text,
     marginBottom: 10,
   },
   locationButton: {
-    backgroundColor: '#6c5ce7',
+    backgroundColor: colors.primary,
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
@@ -544,7 +555,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   },
   loadingText: {
     marginTop: 10,
-    color: colors.secondaryText,
+    color: colors.textSecondary,
   },
   resultsList: {
     flex: 1,
@@ -562,17 +573,17 @@ const createStyles = (colors: any) => StyleSheet.create({
   },
   cityCountry: {
     fontSize: 14,
-    color: colors.secondaryText,
+    color: colors.textSecondary,
     marginBottom: 2,
   },
   cityCoords: {
     fontSize: 12,
-    color: '#6c5ce7',
+    color: colors.primary,
   },
   noResults: {
     textAlign: 'center',
     padding: 20,
-    color: colors.secondaryText,
+    color: colors.textSecondary,
     fontSize: 16,
   },
 });

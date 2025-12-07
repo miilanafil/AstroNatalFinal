@@ -6,7 +6,7 @@ import { useTheme } from '../context/ThemeContext';
 
 const ChartScreen = ({ route, navigation }: any) => {
   const { chartData, birthData } = route.params;
-  const { isDark, toggleTheme } = useTheme();
+  const { colors } = useTheme();
 
   const displayDate = () => {
     try {
@@ -21,13 +21,13 @@ const ChartScreen = ({ route, navigation }: any) => {
   };
 
   const getElementColor = (sign: string): string => {
-    const colors: { [key: string]: string } = {
+    const colorsMap: { [key: string]: string } = {
       'Овен': '#FF6B6B', 'Телец': '#4ECDC4', 'Близнецы': '#45B7D1',
       'Рак': '#96CEB4', 'Лев': '#FFEAA7', 'Дева': '#DDA0DD',
       'Весы': '#98D8C8', 'Скорпион': '#F7DC6F', 'Стрелец': '#BB8FCE',
       'Козерог': '#85C1E9', 'Водолей': '#F8C471', 'Рыбы': '#82E0AA'
     };
-    return colors[sign] || '#6c5ce7';
+    return colorsMap[sign] || colors.primary;
   };
 
   const getZodiacSymbol = (sign: string): string => {
@@ -39,15 +39,7 @@ const ChartScreen = ({ route, navigation }: any) => {
     return symbols[sign] || '☆';
   };
 
-  const themeColors = {
-    background: isDark ? '#0a0a0a' : '#f8f9fa',
-    text: isDark ? '#ffffff' : '#2d3436',
-    secondaryText: isDark ? '#b2bec3' : '#636e72',
-    card: isDark ? '#1a1a1a' : '#ffffff',
-    border: isDark ? '#333333' : '#e1e8ed',
-  };
-
-  const styles = createStyles(themeColors, isDark);
+  const styles = createStyles(colors);
 
   const renderPlanetCard = (planet: PlanetPosition, index: number) => (
     <View key={index} style={styles.planetCard}>
@@ -102,13 +94,14 @@ const ChartScreen = ({ route, navigation }: any) => {
 
   return (
     <ScrollView style={styles.container}>
-      {/* Хедер с переключателем темы */}
+      {/* Хедер с кнопкой профиля */}
       <View style={styles.header}>
         <Text style={styles.title}>✨ Ваша натальная карта</Text>
-        <TouchableOpacity style={styles.themeToggle} onPress={toggleTheme}>
-          <Text style={styles.themeToggleText}>
-            {isDark ? '☀️' : '🌙'}
-          </Text>
+        <TouchableOpacity 
+          style={styles.profileButton}
+          onPress={() => navigation.navigate('Profile')}
+        >
+          <Text style={styles.profileButtonText}>👤</Text>
         </TouchableOpacity>
       </View>
       
@@ -182,16 +175,16 @@ const ChartScreen = ({ route, navigation }: any) => {
   );
 };
 
-const createStyles = (colors: any, isDark: boolean) => StyleSheet.create({
+const createStyles = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
+    paddingHorizontal: 20,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginHorizontal: 20,
     marginTop: 20,
     marginBottom: 10,
   },
@@ -201,33 +194,39 @@ const createStyles = (colors: any, isDark: boolean) => StyleSheet.create({
     color: colors.text,
     flex: 1,
   },
-  themeToggle: {
-    padding: 10,
+  profileButton: {
+    backgroundColor: 'rgba(108, 92, 231, 0.2)',
+    width: 40,
+    height: 40,
     borderRadius: 20,
-    backgroundColor: colors.card,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(108, 92, 231, 0.5)',
   },
-  themeToggleText: {
+  profileButtonText: {
     fontSize: 20,
+    color: colors.text,
   },
   chartContainer: {
     backgroundColor: colors.card,
-    marginHorizontal: 20,
+    marginHorizontal: 0,
     borderRadius: 20,
     padding: 10,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: isDark ? 0.3 : 0.1,
+    shadowOpacity: 0.3,
     shadowRadius: 12,
     elevation: 5,
   },
   quickOverview: {
     backgroundColor: colors.card,
-    margin: 20,
+    marginVertical: 20,
     borderRadius: 20,
     padding: 20,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: isDark ? 0.3 : 0.1,
+    shadowOpacity: 0.3,
     shadowRadius: 12,
     elevation: 5,
   },
@@ -245,7 +244,7 @@ const createStyles = (colors: any, isDark: boolean) => StyleSheet.create({
   planetPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: isDark ? '#2d2d2d' : '#f8f9fa',
+    backgroundColor: 'rgba(45, 45, 45, 0.8)',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 20,
@@ -265,17 +264,17 @@ const createStyles = (colors: any, isDark: boolean) => StyleSheet.create({
   },
   section: {
     backgroundColor: colors.card,
-    margin: 20,
+    marginBottom: 20,
     borderRadius: 20,
     padding: 20,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: isDark ? 0.3 : 0.1,
+    shadowOpacity: 0.3,
     shadowRadius: 12,
     elevation: 5,
   },
   planetCard: {
-    backgroundColor: isDark ? '#2d2d2d' : '#f8f9fa',
+    backgroundColor: 'rgba(45, 45, 45, 0.8)',
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
@@ -311,7 +310,7 @@ const createStyles = (colors: any, isDark: boolean) => StyleSheet.create({
   },
   houseText: {
     fontSize: 12,
-    color: colors.secondaryText,
+    color: colors.textSecondary,
   },
   planetSymbol: {
     width: 36,
@@ -335,7 +334,7 @@ const createStyles = (colors: any, isDark: boolean) => StyleSheet.create({
   },
   dataLabel: {
     fontSize: 12,
-    color: colors.secondaryText,
+    color: colors.textSecondary,
     marginBottom: 6,
   },
   dataValue: {
@@ -353,16 +352,16 @@ const createStyles = (colors: any, isDark: boolean) => StyleSheet.create({
   },
   actions: {
     flexDirection: 'row',
-    margin: 20,
+    marginBottom: 20,
     gap: 12,
   },
   saveButton: {
     flex: 1,
-    backgroundColor: '#6c5ce7',
+    backgroundColor: colors.primary,
     padding: 18,
     borderRadius: 15,
     alignItems: 'center',
-    shadowColor: '#6c5ce7',
+    shadowColor: colors.primary,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.4,
     shadowRadius: 15,
@@ -375,13 +374,15 @@ const createStyles = (colors: any, isDark: boolean) => StyleSheet.create({
   },
   shareButton: {
     flex: 1,
-    backgroundColor: isDark ? '#333' : '#e1e8ed',
+    backgroundColor: 'rgba(225, 232, 237, 0.2)',
     padding: 18,
     borderRadius: 15,
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   shareButtonText: {
-    color: isDark ? '#fff' : '#2d3436',
+    color: colors.text,
     fontSize: 16,
     fontWeight: 'bold',
   },

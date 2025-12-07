@@ -11,6 +11,8 @@ import ChartScreen from './src/screens/ChartScreen';
 import AuthScreen from './src/screens/AuthScreen';
 import HistoryScreen from './src/screens/HistoryScreen';
 import EmailVerificationScreen from './src/screens/EmailVerificationScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
+import SettingsScreen from './src/screens/SettingsScreen';
 
 const Stack = createStackNavigator();
 
@@ -118,10 +120,25 @@ function AppContent() {
               <Stack.Screen 
                 name="BirthData" 
                 component={BirthDataScreen}
-                options={{ 
+                options={({ navigation }) => ({ 
                   title: 'Натальная карта',
-                  headerShown: true
-                }}
+                  headerShown: true,
+                  headerRight: () => (
+                    <View style={{ flexDirection: 'row', marginRight: 15 }}>
+                      <TouchableOpacity 
+                        onPress={() => navigation.navigate('Profile')}
+                        style={{ marginRight: 20 }}
+                      >
+                        <Text style={{ fontSize: 24 }}>👤</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity 
+                        onPress={() => navigation.navigate('History')}
+                      >
+                        <Text style={{ fontSize: 24 }}>📚</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ),
+                })}
               />
               <Stack.Screen 
                 name="ChartScreen" 
@@ -135,7 +152,23 @@ function AppContent() {
                 name="History" 
                 component={HistoryScreen}
                 options={{ 
-                  title: 'История',
+                  title: 'История расчетов',
+                  headerShown: true
+                }}
+              />
+              <Stack.Screen 
+                name="Profile" 
+                component={ProfileScreen}
+                options={{ 
+                  title: 'Профиль',
+                  headerShown: true
+                }}
+              />
+              <Stack.Screen 
+                name="Settings" 
+                component={SettingsScreen}
+                options={{ 
+                  title: 'Настройки',
                   headerShown: true
                 }}
               />
@@ -154,6 +187,9 @@ function AppContent() {
     </View>
   );
 }
+
+// Добавляем TouchableOpacity и Text импорты
+import { TouchableOpacity, Text } from 'react-native';
 
 export default function App() {
   return (
