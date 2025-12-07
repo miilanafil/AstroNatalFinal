@@ -283,6 +283,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     marginBottom: 20,
     width: '100%',
     borderWidth: 2,
+    //kkkk
     borderColor: '#6c5ce7',
   },
   resendButtonText: {
