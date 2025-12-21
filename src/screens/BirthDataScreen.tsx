@@ -3,7 +3,6 @@ import {
   View, 
   Text, 
   TextInput, 
-  Button, 
   Alert, 
   StyleSheet, 
   ScrollView,
@@ -35,6 +34,7 @@ export default function BirthDataScreen({ navigation }: any) {
   const [cityQuery, setCityQuery] = useState('');
   const [searchResults, setSearchResults] = useState<CityInfo[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [isCalculating, setIsCalculating] = useState(false);
   const [apiAvailable, setApiAvailable] = useState(true);
 
   const styles = createStyles(colors);
@@ -85,7 +85,8 @@ export default function BirthDataScreen({ navigation }: any) {
     }
   };
 
-  const handleCalculate = () => {
+  const handleCalculate = async () => {
+    // Валидация данных
     if (!birthData.date || !birthData.time || !birthData.city) {
       Alert.alert('Ошибка', 'Заполните все поля');
       return;
@@ -97,25 +98,71 @@ export default function BirthDataScreen({ navigation }: any) {
       return;
     }
 
+    // Проверка валидности даты
+    const now = new Date();
+    const birthDate = birthData.date;
+    if (birthDate > now) {
+      Alert.alert('Ошибка', 'Дата рождения не может быть в будущем');
+      return;
+    }
+
+    // Рассчитываем возраст для информативности
+    const age = now.getFullYear() - birthDate.getFullYear();
+    if (age > 120) {
+      Alert.alert('Внимание', 'Возраст более 120 лет. Проверьте дату рождения.');
+    }
+
+    setIsCalculating(true);
+
     try {
-      const chartData = calculateNatalChart(birthData);
+      console.log('🚀 Начинаем расчет натальной карты...');
+      console.log('📅 Данные:', {
+        date: birthData.date.toLocaleDateString(),
+        time: birthData.time,
+        city: birthData.city,
+        coords: [birthData.latitude, birthData.longitude]
+      });
+
+      const chartData = await calculateNatalChart(birthData);
+      
+      console.log('✅ Расчет завершен успешно!');
+      console.log('📊 Результаты:', {
+        планет: chartData.planets.length,
+        домов: chartData.houses.length,
+        аспектов: chartData.aspects.length
+      });
+
+      setIsCalculating(false);
       
       Alert.alert(
-        'Расчет завершен!',
-        'Что вы хотите сделать?',
+        '✨ Расчет завершен!',
+        `Рассчитано: ${chartData.planets.length} планет, ${chartData.aspects.length} аспектов`,
         [
           {
-            text: 'Посмотреть',
+            text: 'Посмотреть карту',
             onPress: () => navigation.navigate('ChartScreen', { 
               chartData,
               birthData: {
                 ...birthData,
-                date: birthData.date.toISOString()
+                date: birthData.date.toISOString() // Конвертируем для сериализации
               }
             })
           },
           {
-            text: 'Сохранить в облако',
+            text: 'Сохранить и посмотреть',
+            onPress: async () => {
+              await handleSaveChart(chartData);
+              navigation.navigate('ChartScreen', { 
+                chartData,
+                birthData: {
+                  ...birthData,
+                  date: birthData.date.toISOString()
+                }
+              });
+            }
+          },
+          {
+            text: 'Только сохранить',
             onPress: () => handleSaveChart(chartData)
           },
           {
@@ -124,8 +171,20 @@ export default function BirthDataScreen({ navigation }: any) {
           }
         ]
       );
-    } catch (error) {
-      Alert.alert('Ошибка', 'Не удалось рассчитать натальную карту');
+    } catch (error: any) {
+      setIsCalculating(false);
+      console.error('❌ Ошибка в расчетах:', error);
+      
+      let errorMessage = 'Не удалось рассчитать натальную карту';
+      if (error.message?.includes('network')) {
+        errorMessage = 'Проблемы с сетью. Проверьте подключение';
+      } else if (error.message?.includes('time')) {
+        errorMessage = 'Ошибка в данных времени. Проверьте формат ЧЧ:ММ';
+      } else if (error.message?.includes('date')) {
+        errorMessage = 'Некорректная дата рождения';
+      }
+      
+      Alert.alert('Ошибка расчета', errorMessage);
     }
   };
 
@@ -199,6 +258,7 @@ export default function BirthDataScreen({ navigation }: any) {
         </View>
       )}
       
+      {/* Дата рождения */}
       <Text style={styles.label}>Дата рождения *</Text>
       <TouchableOpacity 
         style={styles.dateButton}
@@ -217,10 +277,12 @@ export default function BirthDataScreen({ navigation }: any) {
           display={Platform.OS === 'ios' ? 'spinner' : 'default'}
           onChange={onDateChange}
           maximumDate={new Date()}
+          minimumDate={new Date(1900, 0, 1)}
           locale="ru-RU"
         />
       )}
       
+      {/* Время рождения */}
       <Text style={styles.label}>Время рождения *</Text>
       <TextInput
         style={styles.input}
@@ -228,8 +290,11 @@ export default function BirthDataScreen({ navigation }: any) {
         placeholderTextColor={colors.textSecondary}
         value={birthData.time}
         onChangeText={(text) => setBirthData({ ...birthData, time: text })}
+        keyboardType="numbers-and-punctuation"
+        maxLength={5}
       />
       
+      {/* Место рождения */}
       <Text style={styles.label}>Место рождения *</Text>
       <TouchableOpacity 
         style={styles.cityInput}
@@ -241,6 +306,7 @@ export default function BirthDataScreen({ navigation }: any) {
         <Text style={styles.cityHint}>Нажмите чтобы выбрать город</Text>
       </TouchableOpacity>
 
+      {/* Координаты */}
       <Text style={styles.label}>Координаты</Text>
       <View style={styles.coordsContainer}>
         <View style={styles.coordInput}>
@@ -257,15 +323,25 @@ export default function BirthDataScreen({ navigation }: any) {
         </View>
       </View>
 
+      {/* Кнопка расчета */}
       <View style={styles.buttonContainer}>
         <TouchableOpacity 
-          style={styles.calculateButton}
+          style={[styles.calculateButton, isCalculating && styles.calculateButtonDisabled]}
           onPress={handleCalculate}
+          disabled={isCalculating}
         >
-          <Text style={styles.calculateButtonText}>✨ Рассчитать натальную карту</Text>
+          {isCalculating ? (
+            <View style={styles.calculatingContainer}>
+              <ActivityIndicator size="small" color="#fff" />
+              <Text style={styles.calculateButtonText}>⏳ Расчет...</Text>
+            </View>
+          ) : (
+            <Text style={styles.calculateButtonText}>✨ Рассчитать натальную карту</Text>
+          )}
         </TouchableOpacity>
       </View>
 
+      {/* Кнопки навигации */}
       <TouchableOpacity 
         style={styles.historyButton}
         onPress={() => navigation.navigate('History')}
@@ -306,6 +382,8 @@ export default function BirthDataScreen({ navigation }: any) {
               value={cityQuery}
               onChangeText={setCityQuery}
               autoFocus
+              autoCapitalize="none"
+              autoCorrect={false}
             />
             
             <TouchableOpacity 
@@ -325,7 +403,7 @@ export default function BirthDataScreen({ navigation }: any) {
             <FlatList
               data={searchResults}
               renderItem={renderCityItem}
-              keyExtractor={(item, index) => `${item.name}-${index}`}
+              keyExtractor={(item, index) => `${item.name}-${index}-${item.latitude}`}
               style={styles.resultsList}
               ListEmptyComponent={
                 cityQuery.length >= 2 ? (
@@ -334,6 +412,7 @@ export default function BirthDataScreen({ navigation }: any) {
                   <Text style={styles.noResults}>Введите название города (минимум 2 символа)</Text>
                 )
               }
+              showsVerticalScrollIndicator={false}
             />
           )}
         </View>
@@ -379,7 +458,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     color: colors.text,
   },
   dateButton: {
-    height: 50,
+    height: 60,
     borderColor: colors.primary,
     borderWidth: 2,
     marginBottom: 20,
@@ -389,7 +468,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
   dateButtonText: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
     color: colors.primary,
   },
@@ -410,7 +489,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     color: colors.text,
   },
   cityInput: {
-    height: 50,
+    height: 60,
     borderColor: colors.primary,
     borderWidth: 2,
     marginBottom: 20,
@@ -420,7 +499,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
   cityInputText: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
     color: colors.primary,
   },
@@ -461,9 +540,20 @@ const createStyles = (colors: any) => StyleSheet.create({
   },
   calculateButton: {
     backgroundColor: colors.primary,
-    padding: 15,
+    padding: 18,
     borderRadius: 10,
     alignItems: 'center',
+    minHeight: 56,
+    justifyContent: 'center',
+  },
+  calculateButtonDisabled: {
+    opacity: 0.7,
+  },
+  calculatingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
   },
   calculateButtonText: {
     color: '#fff',
@@ -564,6 +654,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     padding: 15,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
+    backgroundColor: colors.card,
   },
   cityName: {
     fontSize: 16,

@@ -13,6 +13,7 @@ import HistoryScreen from './src/screens/HistoryScreen';
 import EmailVerificationScreen from './src/screens/EmailVerificationScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import { setupSwissEph } from './src/utils/swissEphSetup';
 
 const Stack = createStackNavigator();
 
@@ -23,12 +24,14 @@ const darkColors = {
   primaryDark: '#5649c0',
   background: 'transparent',
   card: 'rgba(26, 26, 46, 0.95)',
+  cardLight: 'rgba(40, 40, 60, 0.8)',
   text: '#ffffff',
   textSecondary: '#b2bec3',
   border: '#404040',
   success: '#00b894',
   warning: '#fdcb6e',
   error: '#e74c3c',
+  info: '#0984e3',
 };
 
 const customTheme = {
@@ -46,8 +49,25 @@ const customTheme = {
 function AppContent() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const { colors } = useTheme(); // Оставляем useTheme для совместимости
+  const { colors } = useTheme();
 
+  // Инициализация астрологических расчетов
+  useEffect(() => {
+    const initializeAstro = async () => {
+      try {
+        console.log('🌌 Инициализация астрологических расчетов...');
+        await setupSwissEph();
+        console.log('✅ Астрологические расчеты готовы');
+      } catch (error) {
+        console.error('❌ Ошибка инициализации астрологии:', error);
+        // Продолжаем с fallback функциями
+      }
+    };
+
+    initializeAstro();
+  }, []);
+
+  // Проверка состояния аутентификации
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
@@ -107,6 +127,7 @@ function AppContent() {
           }}
         >
           {!user ? (
+            // Неавторизованный пользователь
             <Stack.Screen 
               name="Auth" 
               component={AuthScreen}
@@ -116,6 +137,7 @@ function AppContent() {
               }}
             />
           ) : (
+            // Авторизованный пользователь
             <>
               <Stack.Screen 
                 name="BirthData" 
@@ -126,36 +148,62 @@ function AppContent() {
                   headerRight: () => (
                     <View style={{ flexDirection: 'row', marginRight: 15 }}>
                       <TouchableOpacity 
-                        onPress={() => navigation.navigate('Profile')}
+                        onPress={() => navigation.navigate('History')}
                         style={{ marginRight: 20 }}
                       >
-                        <Text style={{ fontSize: 24 }}>👤</Text>
+                        <Text style={{ fontSize: 24 }}>📚</Text>
                       </TouchableOpacity>
                       <TouchableOpacity 
-                        onPress={() => navigation.navigate('History')}
+                        onPress={() => navigation.navigate('Profile')}
                       >
-                        <Text style={{ fontSize: 24 }}>📚</Text>
+                        <Text style={{ fontSize: 24 }}>👤</Text>
                       </TouchableOpacity>
                     </View>
                   ),
                 })}
               />
+              
               <Stack.Screen 
                 name="ChartScreen" 
                 component={ChartScreen}
-                options={{ 
+                options={({ navigation }) => ({ 
                   title: 'Ваша карта',
-                  headerShown: true
-                }}
+                  headerShown: true,
+                  headerRight: () => (
+                    <View style={{ flexDirection: 'row', marginRight: 15 }}>
+                      <TouchableOpacity 
+                        onPress={() => navigation.navigate('History')}
+                        style={{ marginRight: 20 }}
+                      >
+                        <Text style={{ fontSize: 24 }}>📚</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity 
+                        onPress={() => navigation.navigate('Profile')}
+                      >
+                        <Text style={{ fontSize: 24 }}>👤</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ),
+                })}
               />
+              
               <Stack.Screen 
                 name="History" 
                 component={HistoryScreen}
-                options={{ 
+                options={({ navigation }) => ({ 
                   title: 'История расчетов',
-                  headerShown: true
-                }}
+                  headerShown: true,
+                  headerRight: () => (
+                    <TouchableOpacity 
+                      onPress={() => navigation.navigate('Profile')}
+                      style={{ marginRight: 15 }}
+                    >
+                      <Text style={{ fontSize: 24 }}>👤</Text>
+                    </TouchableOpacity>
+                  ),
+                })}
               />
+              
               <Stack.Screen 
                 name="Profile" 
                 component={ProfileScreen}
@@ -164,6 +212,7 @@ function AppContent() {
                   headerShown: true
                 }}
               />
+              
               <Stack.Screen 
                 name="Settings" 
                 component={SettingsScreen}
@@ -172,13 +221,22 @@ function AppContent() {
                   headerShown: true
                 }}
               />
+              
               <Stack.Screen 
                 name="EmailVerification" 
                 component={EmailVerificationScreen}
-                options={{ 
+                options={({ navigation }) => ({ 
                   title: 'Подтверждение Email',
                   headerShown: true,
-                }}
+                  headerRight: () => (
+                    <TouchableOpacity 
+                      onPress={() => navigation.navigate('Profile')}
+                      style={{ marginRight: 15 }}
+                    >
+                      <Text style={{ fontSize: 24 }}>👤</Text>
+                    </TouchableOpacity>
+                  ),
+                })}
               />
             </>
           )}
@@ -188,7 +246,7 @@ function AppContent() {
   );
 }
 
-// Добавляем TouchableOpacity и Text импорты
+// Добавляем импорты TouchableOpacity и Text
 import { TouchableOpacity, Text } from 'react-native';
 
 export default function App() {

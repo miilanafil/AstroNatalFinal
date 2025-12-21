@@ -31,3 +31,15 @@ export interface SavedChart {
   isFavorite: boolean;
   tags: string[];
 }
+
+// Добавьте в конец файла:
+export interface AccurateChartData extends ChartData {
+  ascendant?: number;
+  midheaven?: number;
+  lunarNodes?: {
+    north: PlanetPosition;
+    south: PlanetPosition;
+  };
+  asteroids?: PlanetPosition[];
+  accuracy: 'high' | 'medium' | 'low';
+}

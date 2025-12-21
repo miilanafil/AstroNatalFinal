@@ -3,6 +3,7 @@ import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-nati
 import { ChartData, BirthData, PlanetPosition } from '../types';
 import InteractiveChartWheel from '../components/InteractiveChartWheel';
 import { useTheme } from '../context/ThemeContext';
+import { getInterpretation } from '../data/completeInterpretations';
 
 const ChartScreen = ({ route, navigation }: any) => {
   const { chartData, birthData } = route.params;
@@ -41,33 +42,65 @@ const ChartScreen = ({ route, navigation }: any) => {
 
   const styles = createStyles(colors);
 
-  const renderPlanetCard = (planet: PlanetPosition, index: number) => (
-    <View key={index} style={styles.planetCard}>
-      <View style={styles.planetHeader}>
-        <View style={styles.planetInfo}>
-          <Text style={styles.planetName}>{planet.name}</Text>
-          <View style={styles.planetDetails}>
-            <View 
-              style={[
-                styles.signBadge, 
-                { backgroundColor: getElementColor(planet.sign) }
-              ]}
-            >
-              <Text style={styles.signText}>
-                {getZodiacSymbol(planet.sign)} {planet.sign}
+  const renderPlanetCard = (planet: PlanetPosition, index: number) => {
+    const interpretation = getInterpretation(planet.name, planet.sign);
+    
+    return (
+      <View key={index} style={styles.planetCard}>
+        <View style={styles.planetHeader}>
+          <View style={styles.planetInfo}>
+            <Text style={styles.planetName}>
+              {planet.name} {getPlanetSymbol(planet.name)}
+            </Text>
+            <View style={styles.planetDetails}>
+              <View 
+                style={[
+                  styles.signBadge, 
+                  { backgroundColor: getElementColor(planet.sign) }
+                ]}
+              >
+                <Text style={styles.signText}>
+                  {getZodiacSymbol(planet.sign)} {planet.sign}
+                </Text>
+              </View>
+              <Text style={styles.houseText}>Дом {planet.house}</Text>
+              <Text style={styles.degreeText}>
+                {Math.round(planet.longitude % 30)}°
               </Text>
             </View>
-            <Text style={styles.houseText}>Дом {planet.house}</Text>
+            
+            {/* ТОЛКОВАНИЕ */}
+            <View style={styles.interpretationContainer}>
+              <Text style={styles.interpretationTitle}>📖 Значение:</Text>
+              <Text style={styles.interpretationText}>
+                {interpretation.description}
+              </Text>
+              
+              {interpretation.keywords && interpretation.keywords.length > 0 && (
+                <View style={styles.keywordsContainer}>
+                  <Text style={styles.keywordsLabel}>Ключевые слова:</Text>
+                  <View style={styles.keywordsList}>
+                    {interpretation.keywords.map((keyword, idx) => (
+                      <View key={idx} style={styles.keywordBadge}>
+                        <Text style={styles.keywordText}>#{keyword}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              )}
+              
+              {interpretation.advice && (
+                <View style={styles.adviceContainer}>
+                  <Text style={styles.adviceTitle}>💡 Практический совет:</Text>
+                  <Text style={styles.adviceText}>{interpretation.advice}</Text>
+                </View>
+              )}
+            </View>
           </View>
         </View>
-        <View style={[styles.planetSymbol, { backgroundColor: getElementColor(planet.sign) }]}>
-          <Text style={styles.symbolText}>
-            {getPlanetSymbol(planet.name)}
-          </Text>
-        </View>
       </View>
-    </View>
-  );
+    );
+  };
 
   const renderPlanetPill = (planet: PlanetPosition, index: number) => (
     <View key={index} style={styles.planetPill}>
@@ -94,7 +127,6 @@ const ChartScreen = ({ route, navigation }: any) => {
 
   return (
     <ScrollView style={styles.container}>
-      {/* Хедер с кнопкой профиля */}
       <View style={styles.header}>
         <Text style={styles.title}>✨ Ваша натальная карта</Text>
         <TouchableOpacity 
@@ -105,12 +137,10 @@ const ChartScreen = ({ route, navigation }: any) => {
         </TouchableOpacity>
       </View>
       
-      {/* Интерактивная круговая диаграмма */}
       <View style={styles.chartContainer}>
         <InteractiveChartWheel chartData={chartData} />
       </View>
 
-      {/* Быстрый обзор */}
       <View style={styles.quickOverview}>
         <Text style={styles.sectionTitle}>🎯 Ключевые положения</Text>
         <View style={styles.planetGrid}>
@@ -118,13 +148,11 @@ const ChartScreen = ({ route, navigation }: any) => {
         </View>
       </View>
 
-      {/* Детальная информация */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>🪐 Детали карты</Text>
         {chartData.planets.map(renderPlanetCard)}
       </View>
 
-      {/* Данные рождения */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>📅 Данные рождения</Text>
         <View style={styles.dataGrid}>
@@ -143,7 +171,6 @@ const ChartScreen = ({ route, navigation }: any) => {
         </View>
       </View>
 
-      {/* Аспекты */}
       {chartData.aspects && chartData.aspects.length > 0 && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>💫 Аспекты</Text>
@@ -155,7 +182,6 @@ const ChartScreen = ({ route, navigation }: any) => {
         </View>
       )}
 
-      {/* Кнопки действий */}
       <View style={styles.actions}>
         <TouchableOpacity 
           style={styles.saveButton}
@@ -166,7 +192,7 @@ const ChartScreen = ({ route, navigation }: any) => {
         
         <TouchableOpacity 
           style={styles.shareButton}
-          onPress={() => {/* Функция поделиться */}}
+          onPress={() => {}}
         >
           <Text style={styles.shareButtonText}>📤 Поделиться</Text>
         </TouchableOpacity>
@@ -288,7 +314,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     flex: 1,
   },
   planetName: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
     color: colors.text,
     marginBottom: 6,
@@ -296,6 +322,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   planetDetails: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginBottom: 10,
   },
   signBadge: {
     paddingHorizontal: 10,
@@ -305,24 +332,86 @@ const createStyles = (colors: any) => StyleSheet.create({
   },
   signText: {
     color: '#fff',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: 'bold',
   },
   houseText: {
     fontSize: 12,
     color: colors.textSecondary,
+    marginRight: 10,
   },
-  planetSymbol: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
+  degreeText: {
+    fontSize: 11,
+    color: colors.primaryLight,
+    backgroundColor: 'rgba(108, 92, 231, 0.1)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
   },
-  symbolText: {
-    color: '#fff',
-    fontSize: 16,
+  interpretationContainer: {
+    marginTop: 10,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.1)',
+  },
+  interpretationTitle: {
+    fontSize: 12,
     fontWeight: 'bold',
+    color: colors.textSecondary,
+    marginBottom: 5,
+  },
+  interpretationText: {
+    fontSize: 13,
+    color: colors.text,
+    lineHeight: 18,
+    marginBottom: 10,
+  },
+  keywordsContainer: {
+    marginTop: 8,
+  },
+  keywordsLabel: {
+    fontSize: 11,
+    color: colors.textSecondary,
+    marginBottom: 4,
+    fontWeight: '600',
+  },
+  keywordsList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  keywordBadge: {
+    backgroundColor: 'rgba(108, 92, 231, 0.2)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginRight: 6,
+    marginBottom: 6,
+    borderWidth: 1,
+    borderColor: 'rgba(108, 92, 231, 0.3)',
+  },
+  keywordText: {
+    fontSize: 11,
+    color: colors.primaryLight,
+    fontWeight: '500',
+  },
+  adviceContainer: {
+    marginTop: 10,
+    padding: 10,
+    backgroundColor: 'rgba(255, 215, 0, 0.1)',
+    borderRadius: 8,
+    borderLeftWidth: 3,
+    borderLeftColor: '#FFD700',
+  },
+  adviceTitle: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: '#FFD700',
+    marginBottom: 4,
+  },
+  adviceText: {
+    fontSize: 12,
+    color: colors.text,
+    fontStyle: 'italic',
   },
   dataGrid: {
     flexDirection: 'row',
