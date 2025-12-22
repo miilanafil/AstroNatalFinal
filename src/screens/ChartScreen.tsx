@@ -1,13 +1,21 @@
-import React from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import { 
+  View, 
+  Text, 
+  ScrollView, 
+  StyleSheet, 
+  TouchableOpacity,
+  Dimensions 
+} from 'react-native';
 import { ChartData, BirthData, PlanetPosition } from '../types';
-import InteractiveChartWheel from '../components/InteractiveChartWheel';
+import Advanced3DChart from '../components/3d/Advanced3DChart';
 import { useTheme } from '../context/ThemeContext';
 import { getInterpretation } from '../data/completeInterpretations';
 
 const ChartScreen = ({ route, navigation }: any) => {
   const { chartData, birthData } = route.params;
   const { colors } = useTheme();
+  const [selectedPlanet, setSelectedPlanet] = useState<PlanetPosition | null>(null);
 
   const displayDate = () => {
     try {
@@ -40,6 +48,31 @@ const ChartScreen = ({ route, navigation }: any) => {
     return symbols[sign] || '☆';
   };
 
+  const getPlanetSymbol = (planetName: string): string => {
+    const symbols: { [key: string]: string } = {
+      'Солнце': '☉', 'Луна': '☽', 'Меркурий': '☿', 'Венера': '♀', 
+      'Марс': '♂', 'Юпитер': '♃', 'Сатурн': '♄', 'Уран': '♅', 
+      'Нептун': '♆', 'Плутон': '♇'
+    };
+    return symbols[planetName] || '☆';
+  };
+
+  const getPlanetColor = (planetName: string): string => {
+    const colorsMap: { [key: string]: string } = {
+      'Солнце': '#FFD700',
+      'Луна': '#E0E0E0',
+      'Меркурий': '#A9A9A9',
+      'Венера': '#FF69B4',
+      'Марс': '#FF4500',
+      'Юпитер': '#FFA500',
+      'Сатурн': '#DEB887',
+      'Уран': '#40E0D0',
+      'Нептун': '#4169E1',
+      'Плутон': '#8A2BE2',
+    };
+    return colorsMap[planetName] || colors.primary;
+  };
+
   const styles = createStyles(colors);
 
   const renderPlanetCard = (planet: PlanetPosition, index: number) => {
@@ -69,7 +102,6 @@ const ChartScreen = ({ route, navigation }: any) => {
               </Text>
             </View>
             
-            {/* ТОЛКОВАНИЕ */}
             <View style={styles.interpretationContainer}>
               <Text style={styles.interpretationTitle}>📖 Значение:</Text>
               <Text style={styles.interpretationText}>
@@ -103,32 +135,27 @@ const ChartScreen = ({ route, navigation }: any) => {
   };
 
   const renderPlanetPill = (planet: PlanetPosition, index: number) => (
-    <View key={index} style={styles.planetPill}>
+    <TouchableOpacity 
+      key={index} 
+      style={styles.planetPill}
+      onPress={() => setSelectedPlanet(planet)}
+    >
       <View 
         style={[
           styles.planetDot, 
-          { backgroundColor: getElementColor(planet.sign) }
+          { backgroundColor: getPlanetColor(planet.name) }
         ]} 
       />
       <Text style={styles.planetPillText}>
-        {planet.name} {getZodiacSymbol(planet.sign)} {planet.sign}
+        {planet.name} {getZodiacSymbol(planet.sign)}
       </Text>
-    </View>
+    </TouchableOpacity>
   );
-
-  const getPlanetSymbol = (planetName: string): string => {
-    const symbols: { [key: string]: string } = {
-      'Солнце': '☉', 'Луна': '☽', 'Меркурий': '☿', 'Венера': '♀', 
-      'Марс': '♂', 'Юпитер': '♃', 'Сатурн': '♄', 'Уран': '♅', 
-      'Нептун': '♆', 'Плутон': '♇'
-    };
-    return symbols[planetName] || '☆';
-  };
 
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>✨ Ваша натальная карта</Text>
+        <Text style={styles.title}>✨ 3D Натальная карта</Text>
         <TouchableOpacity 
           style={styles.profileButton}
           onPress={() => navigation.navigate('Profile')}
@@ -136,23 +163,65 @@ const ChartScreen = ({ route, navigation }: any) => {
           <Text style={styles.profileButtonText}>👤</Text>
         </TouchableOpacity>
       </View>
-      
+
+      {/* 3D КАРТА */}
       <View style={styles.chartContainer}>
-        <InteractiveChartWheel chartData={chartData} />
+        <Advanced3DChart 
+          chartData={chartData} 
+          interactive={true} 
+        />
       </View>
 
+      {/* Выбранная планета */}
+      {selectedPlanet && (
+        <View style={styles.selectedPlanetInfo}>
+          <View style={styles.selectedPlanetHeader}>
+            <View style={[styles.selectedPlanetDot, { backgroundColor: getPlanetColor(selectedPlanet.name) }]} />
+            <Text style={styles.selectedPlanetTitle}>
+              {selectedPlanet.name} {getPlanetSymbol(selectedPlanet.name)}
+            </Text>
+            <TouchableOpacity 
+              style={styles.closeInfoButton}
+              onPress={() => setSelectedPlanet(null)}
+            >
+              <Text style={styles.closeInfoText}>✕</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.selectedPlanetDetails}>
+            <View style={styles.selectedPlanetRow}>
+              <Text style={styles.selectedPlanetLabel}>Знак:</Text>
+              <Text style={[styles.selectedPlanetValue, { color: getElementColor(selectedPlanet.sign) }]}>
+                {getZodiacSymbol(selectedPlanet.sign)} {selectedPlanet.sign}
+              </Text>
+            </View>
+            <View style={styles.selectedPlanetRow}>
+              <Text style={styles.selectedPlanetLabel}>Дом:</Text>
+              <Text style={styles.selectedPlanetValue}>{selectedPlanet.house}</Text>
+            </View>
+            <View style={styles.selectedPlanetRow}>
+              <Text style={styles.selectedPlanetLabel}>Позиция:</Text>
+              <Text style={styles.selectedPlanetValue}>{selectedPlanet.longitude.toFixed(2)}°</Text>
+            </View>
+          </View>
+        </View>
+      )}
+
+      {/* Ключевые положения */}
       <View style={styles.quickOverview}>
-        <Text style={styles.sectionTitle}>🎯 Ключевые положения</Text>
+        <Text style={styles.sectionTitle}>🎯 Планеты в карте</Text>
         <View style={styles.planetGrid}>
           {chartData.planets.slice(0, 6).map(renderPlanetPill)}
+          {chartData.planets.slice(6).map(renderPlanetPill)}
         </View>
       </View>
 
+      {/* Детали карты */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>🪐 Детали карты</Text>
+        <Text style={styles.sectionTitle}>🪐 Детальная информация</Text>
         {chartData.planets.map(renderPlanetCard)}
       </View>
 
+      {/* Данные рождения */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>📅 Данные рождения</Text>
         <View style={styles.dataGrid}>
@@ -165,12 +234,13 @@ const ChartScreen = ({ route, navigation }: any) => {
             <Text style={styles.dataValue}>{birthData.time}</Text>
           </View>
           <View style={styles.dataItem}>
-            <Text style={styles.dataLabel}>Город</Text>
+            <Text style={styles.dataLabel}>Место</Text>
             <Text style={styles.dataValue}>{birthData.city}</Text>
           </View>
         </View>
       </View>
 
+      {/* Аспекты */}
       {chartData.aspects && chartData.aspects.length > 0 && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>💫 Аспекты</Text>
@@ -182,20 +252,34 @@ const ChartScreen = ({ route, navigation }: any) => {
         </View>
       )}
 
+      {/* Кнопки действий */}
       <View style={styles.actions}>
         <TouchableOpacity 
           style={styles.saveButton}
-          onPress={() => navigation.goBack()}
+          onPress={() => {
+            // Сохранение карты
+            navigation.goBack();
+          }}
         >
           <Text style={styles.saveButtonText}>💾 Сохранить карту</Text>
         </TouchableOpacity>
         
         <TouchableOpacity 
           style={styles.shareButton}
-          onPress={() => {}}
+          onPress={() => {
+            // Поделиться
+            console.log('Поделиться картой');
+          }}
         >
           <Text style={styles.shareButtonText}>📤 Поделиться</Text>
         </TouchableOpacity>
+      </View>
+      
+      {/* Подсказка */}
+      <View style={styles.hint}>
+        <Text style={styles.hintText}>
+          💡 Вращайте 3D карту движением пальца, используйте +/- для зума
+        </Text>
       </View>
     </ScrollView>
   );
@@ -244,10 +328,72 @@ const createStyles = (colors: any) => StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 12,
     elevation: 5,
+    height: 420, // 👈 Фиксированная высота
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 10,
+    overflow: 'hidden', // 👈 Важно!
+  },
+  selectedPlanetInfo: {
+    backgroundColor: 'rgba(15, 15, 30, 0.95)',
+    marginVertical: 15,
+    borderRadius: 15,
+    padding: 15,
+    borderWidth: 1,
+    borderColor: 'rgba(108, 92, 231, 0.7)',
+    shadowColor: '#6c5ce7',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 10,
+    elevation: 8,
+  },
+  selectedPlanetHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  selectedPlanetDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    marginRight: 10,
+  },
+  selectedPlanetTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: colors.text,
+    flex: 1,
+  },
+  closeInfoButton: {
+    padding: 5,
+  },
+  closeInfoText: {
+    color: '#AAA',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  selectedPlanetDetails: {
+    backgroundColor: 'rgba(30, 30, 50, 0.7)',
+    borderRadius: 10,
+    padding: 10,
+  },
+  selectedPlanetRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginVertical: 5,
+  },
+  selectedPlanetLabel: {
+    color: '#AAA',
+    fontSize: 14,
+  },
+  selectedPlanetValue: {
+    color: colors.text,
+    fontSize: 14,
+    fontWeight: '500',
   },
   quickOverview: {
     backgroundColor: colors.card,
-    marginVertical: 20,
+    marginVertical: 15,
     borderRadius: 20,
     padding: 20,
     shadowColor: '#000',
@@ -276,6 +422,8 @@ const createStyles = (colors: any) => StyleSheet.create({
     borderRadius: 20,
     marginBottom: 8,
     minWidth: '48%',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
   },
   planetDot: {
     width: 8,
@@ -304,6 +452,8 @@ const createStyles = (colors: any) => StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.05)',
   },
   planetHeader: {
     flexDirection: 'row',
@@ -441,7 +591,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   },
   actions: {
     flexDirection: 'row',
-    marginBottom: 20,
+    marginBottom: 15,
     gap: 12,
   },
   saveButton: {
@@ -474,6 +624,21 @@ const createStyles = (colors: any) => StyleSheet.create({
     color: colors.text,
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  hint: {
+    backgroundColor: 'rgba(45, 45, 45, 0.7)',
+    borderRadius: 15,
+    padding: 15,
+    marginBottom: 20,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(108, 92, 231, 0.3)',
+  },
+  hintText: {
+    color: '#AAA',
+    fontSize: 12,
+    textAlign: 'center',
+    fontStyle: 'italic',
   },
 });
 
