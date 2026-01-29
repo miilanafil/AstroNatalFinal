@@ -40,11 +40,11 @@ export const HOUSE_SYSTEMS = {
 };
 
 export const ASPECTS = [
-  { degrees: 0, name: 'Conjunction', symbol: '🗿', orb: 8 },
-  { degrees: 60, name: 'Sextile', symbol: '⚡', orb: 4 },
-  { degrees: 90, name: 'Square', symbol: '⬛', orb: 6 },
-  { degrees: 120, name: 'Trine', symbol: '🔺', orb: 6 },
-  { degrees: 180, name: 'Opposition', symbol: '⚖️', orb: 8 }
+  { degrees: 0, name: 'Conjunction', symbol: '', orb: 8 },
+  { degrees: 60, name: 'Sextile', symbol: '', orb: 4 },
+  { degrees: 90, name: 'Square', symbol: '', orb: 6 },
+  { degrees: 120, name: 'Trine', symbol: '', orb: 6 },
+  { degrees: 180, name: 'Opposition', symbol: '', orb: 8 }
 ];
 
 export const ELEMENTS_COLORS = {

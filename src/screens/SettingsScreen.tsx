@@ -169,7 +169,7 @@ export default function SettingsScreen() {
 
       {/* Помощь и поддержка */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>❓ Помощь</Text>
+        <Text style={styles.sectionTitle}> Помощь</Text>
         
         <SettingItem
           title="Связаться с поддержкой"

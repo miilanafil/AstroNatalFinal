@@ -8,7 +8,7 @@ export const trackChartCalculation = async (chartType: string = 'natal') => {
 
     const today = new Date().toISOString().split('T')[0];
     
-    // ИСПРАВЛЕНО: используем правильные названия полей
+    
     const userStatsRef = doc(firestore, 'userStats', user.uid);
     await setDoc(userStatsRef, {
       totalCalculations: increment(1),

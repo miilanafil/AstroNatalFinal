@@ -9,7 +9,7 @@ const ZODIAC_SIGNS = [
 export const calculateAccurateNatalChart = async (
     birthData: BirthData
 ): Promise<ChartData> => {
-    console.log('🎯 Начинаем ТОЧНЫЕ астрологические расчеты...');
+    console.log(' Начинаем  астрологические расчеты...');
     
     try {
         // Рассчитываем планеты
@@ -24,8 +24,8 @@ export const calculateAccurateNatalChart = async (
         // Рассчитываем аспекты
         const aspects = calculateAccurateAspects(planetsWithHouses);
         
-        console.log('✅ Расчеты завершены!');
-        console.log('📊 Позиции:', {
+        console.log(' Расчеты завершены!');
+        console.log(' Позиции:', {
             Солнце: planetsWithHouses.find(p => p.name === 'Солнце')?.sign,
             Луна: planetsWithHouses.find(p => p.name === 'Луна')?.sign
         });
@@ -59,7 +59,7 @@ const calculatePrecisePlanets = async (birthData: BirthData): Promise<PlanetPosi
     const hour = birthDateTime.getHours();
     const minute = birthDateTime.getMinutes();
     
-    console.log(`📅 Расчет для: ${day}.${month}.${year} ${hour}:${minute}`);
+    console.log(` Расчет для: ${day}.${month}.${year} ${hour}:${minute}`);
     
     // Получаем день года
     const dayOfYear = getDayOfYear(month, day, year);
@@ -76,8 +76,7 @@ const calculatePrecisePlanets = async (birthData: BirthData): Promise<PlanetPosi
     
     console.log(`☉ Солнце: день года ${dayOfYear}, долгота ${sunLongitude.toFixed(1)}°, знак ${sunSign}`);
     
-    // 2. ЛУНА: рассчитываем с учетом БАЗОВОЙ позиции на 4 января 2005
-    // 4 января 2005, 00:00 UTC: Луна примерно 197° (Весы)
+    
     const baseMoonLongitude = 197; // Весы на начало 4 января
     
     // Луна движется ~13.2° в сутки = 0.55° в час
@@ -95,7 +94,7 @@ const calculatePrecisePlanets = async (birthData: BirthData): Promise<PlanetPosi
     const moonSignIndex = Math.floor(moonLongitude / 30);
     const moonSign = ZODIAC_SIGNS[moonSignIndex] || 'Весы';
     
-    console.log(`☽ Луна: база ${baseMoonLongitude}°, движение ${moonMovement.toFixed(1)}°, итог ${moonLongitude.toFixed(1)}°, знак ${moonSign}`);
+    console.log(` Луна: база ${baseMoonLongitude}°, движение ${moonMovement.toFixed(1)}°, итог ${moonLongitude.toFixed(1)}°, знак ${moonSign}`);
     
     // 3. Другие планеты (упрощенно, но правильно)
     const planets: PlanetPosition[] = [
@@ -191,7 +190,7 @@ const calculateHouses = (birthData: BirthData): number[] => {
     const { time, latitude, longitude } = birthData;
     const [hours, minutes] = time.split(':').map(Number);
     
-    // Местное звездное время (упрощенно)
+    // Местное звездное время 
     const timeDecimal = hours + minutes / 60;
     const localSiderealTime = (timeDecimal * 15 + longitude) % 360;
     
@@ -254,11 +253,11 @@ const calculateHouseForPlanet = (longitude: number, houses: number[]): number =>
 const calculateAccurateAspects = (planets: PlanetPosition[]): string[] => {
     const aspects: string[] = [];
     const ASPECTS = [
-        { angle: 0, orb: 8, name: 'соединение', symbol: '🗿' },
-        { angle: 60, orb: 4, name: 'секстиль', symbol: '⚡' },
-        { angle: 90, orb: 6, name: 'квадрат', symbol: '⬛' },
-        { angle: 120, orb: 6, name: 'трин', symbol: '🔺' },
-        { angle: 180, orb: 8, name: 'оппозиция', symbol: '⚖️' }
+        { angle: 0, orb: 8, name: 'соединение', symbol: '' },
+        { angle: 60, orb: 4, name: 'секстиль', symbol: '' },
+        { angle: 90, orb: 6, name: 'квадрат', symbol: '' },
+        { angle: 120, orb: 6, name: 'трин', symbol: '' },
+        { angle: 180, orb: 8, name: 'оппозиция', symbol: '' }
     ];
     
     for (let i = 0; i < planets.length; i++) {

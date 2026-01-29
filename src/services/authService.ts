@@ -26,7 +26,7 @@ export interface UserProfile {
   };
 }
 
-// Интерфейсы для типизации результатов
+
 export interface ValidationResult {
   isValid: boolean;
   message: string;
@@ -70,7 +70,7 @@ export const validateEmail = (email: string): ValidationResult => {
   return { isValid: true, message: '' };
 };
 
-// Валидация пароля - ЗАПРЕТ пробелов
+// Валидация пароля 
 export const validatePassword = (password: string): ValidationResult => {
   if (!password) {
     return { isValid: false, message: 'Пароль обязателен' };
@@ -161,19 +161,19 @@ export const validateLoginForm = (email: string, password: string): FormValidati
 // Улучшенная отправка email верификации
 export const sendEmailVerificationWithSettings = async (user: User): Promise<EmailVerificationResult> => {
   try {
-    console.log('🔄 Отправка email верификации для:', user.email);
+    console.log(' Отправка email верификации для:', user.email);
     
     // Для React Native используем базовую отправку
     await sendEmailVerification(user);
     
-    console.log('✅ Email верификации отправлен на:', user.email);
+    console.log(' Email верификации отправлен на:', user.email);
     return { 
       error: null, 
       success: true,
       message: 'Письмо с подтверждением отправлено на ваш email. Проверьте папку "Входящие" и "Спам".' 
     };
   } catch (error: any) {
-    console.error('❌ Ошибка отправки email верификации:', error);
+    console.error('Ошибка отправки email верификации:', error);
     
     // Детальная обработка ошибок
     let errorMessage = 'Не удалось отправить письмо подтверждения';
@@ -207,24 +207,24 @@ export const registerUser = async (email: string, password: string, displayName:
       };
     }
 
-    console.log('🔄 Начало регистрации для:', email);
+    console.log(' Начало регистрации для:', email);
     
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
     
-    console.log('✅ Пользователь создан:', user.uid);
+    console.log(' Пользователь создан:', user.uid);
     
     // Обновляем профиль
     await updateProfile(user, { displayName });
-    console.log('✅ Профиль обновлен');
+    console.log(' Профиль обновлен');
     
     // Отправляем верификацию
-    console.log('🔄 Отправка email верификации...');
+    console.log(' Отправка email верификации...');
     const verificationResult = await sendEmailVerificationWithSettings(user);
     
     if (verificationResult.error) {
-      console.error('❌ Ошибка отправки верификации:', verificationResult.error);
-      // Но продолжаем, так как пользователь уже создан
+      console.error(' Ошибка отправки верификации:', verificationResult.error);
+      
     }
     
     // Создаем документ пользователя в Firestore
@@ -237,7 +237,7 @@ export const registerUser = async (email: string, password: string, displayName:
     };
     
     await setDoc(doc(firestore, 'users', user.uid), userProfile);
-    console.log('✅ Профиль сохранен в Firestore');
+    console.log(' Профиль сохранен в Firestore');
     
     return { 
       user, 
@@ -248,7 +248,7 @@ export const registerUser = async (email: string, password: string, displayName:
         : 'Регистрация успешна! Проверьте вашу почту для подтверждения email.' 
     };
   } catch (error: any) {
-    console.error('❌ Ошибка регистрации:', error);
+    console.error(' Ошибка регистрации:', error);
     return { 
       user: null, 
       error: getAuthErrorMessage(error.code),
@@ -271,21 +271,10 @@ export const loginUser = async (email: string, password: string): Promise<AuthRe
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
 
-    // ВРЕМЕННО: закомментируйте проверку верификации для тестирования
-    // if (!user.emailVerified) {
-    //   await sendEmailVerification(user);
-    //   return {
-    //     user: null,
-    //     error: 'EMAIL_NOT_VERIFIED',
-    //     validationErrors: null,
-    //     message: 'Ваш email не подтвержден. Мы отправили новое письмо с подтверждением. Пожалуйста, проверьте вашу почту.'
-    //   };
-    // }
-
-    // Обновляем время последнего входа
+   
     await updateDoc(doc(firestore, 'users', user.uid), {
       lastLogin: new Date(),
-      emailVerified: true // Временно устанавливаем как verified
+      emailVerified: true
     });
     
     return { user, error: null, validationErrors: null };
@@ -325,7 +314,7 @@ export const resetPassword = async (email: string): Promise<PasswordResetResult>
   }
 };
 
-// ОТПРАВИТЬ ПОВТОРНО ПОДТВЕРЖДЕНИЕ EMAIL
+
 export const resendEmailVerification = async (): Promise<EmailVerificationResult> => {
   try {
     const user = auth.currentUser;
@@ -344,7 +333,7 @@ export const resendEmailVerification = async (): Promise<EmailVerificationResult
   }
 };
 
-// ПРОВЕРИТЬ СТАТУС ПОДТВЕРЖДЕНИЯ EMAIL
+
 export const checkEmailVerification = async (): Promise<EmailVerificationResult> => {
   try {
     const user = auth.currentUser;
@@ -352,11 +341,11 @@ export const checkEmailVerification = async (): Promise<EmailVerificationResult>
       return { error: 'Пользователь не авторизован' };
     }
 
-    // Обновляем данные пользователя чтобы получить актуальный статус
+
     await user.reload();
     
     if (user.emailVerified) {
-      // Обновляем в Firestore
+      
       await updateDoc(doc(firestore, 'users', user.uid), {
         emailVerified: true
       });
@@ -378,7 +367,7 @@ export const checkEmailVerification = async (): Promise<EmailVerificationResult>
   }
 };
 
-// ОБРАБОТАТЬ ССЫЛКУ ПОДТВЕРЖДЕНИЯ EMAIL
+
 export const verifyEmailAction = async (actionCode: string): Promise<EmailVerificationResult> => {
   try {
     // Проверяем код действия
@@ -424,12 +413,11 @@ export const getUserProfile = async (userId: string): Promise<{ profile: UserPro
   }
 };
 
-// Получить текущего пользователя
 export const getCurrentUser = (): User | null => {
   return auth.currentUser;
 };
 
-// Вспомогательная функция для перевода ошибок
+
 const getAuthErrorMessage = (errorCode: string): string => {
   const errorMessages: { [key: string]: string } = {
     'auth/email-already-in-use': 'Этот email уже используется',

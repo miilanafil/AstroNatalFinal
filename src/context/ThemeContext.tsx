@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-type Theme = 'dark'; // Только темная тема
+type Theme = 'dark'; 
 
 interface ThemeContextType {
   theme: Theme;
@@ -22,7 +22,6 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-// Только космическая темная цветовая палитра
 const darkColors = {
   primary: '#6c5ce7',
   primaryLight: '#a29bfe',
@@ -38,10 +37,10 @@ const darkColors = {
 };
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme] = useState<Theme>('dark'); // Всегда темная тема
+  const [theme] = useState<Theme>('dark'); 
 
   const isDark = theme === 'dark';
-  const colors = darkColors; // Всегда используем темные цвета
+  const colors = darkColors; 
 
   return (
     <ThemeContext.Provider value={{ theme, isDark, colors }}>

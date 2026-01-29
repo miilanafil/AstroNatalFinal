@@ -45,7 +45,7 @@ export default function BirthDataScreen({ navigation }: any) {
       const isAvailable = await testGeoapifyAPI();
       setApiAvailable(isAvailable);
       if (!isAvailable) {
-        console.log('⚠️ Используются только базовые города');
+        console.log(' Используются только базовые города');
       }
     };
     checkAPI();
@@ -115,8 +115,8 @@ export default function BirthDataScreen({ navigation }: any) {
     setIsCalculating(true);
 
     try {
-      console.log('🚀 Начинаем расчет натальной карты...');
-      console.log('📅 Данные:', {
+      console.log(' Начинаем расчет натальной карты...');
+      console.log(' Данные:', {
         date: birthData.date.toLocaleDateString(),
         time: birthData.time,
         city: birthData.city,
@@ -125,8 +125,8 @@ export default function BirthDataScreen({ navigation }: any) {
 
       const chartData = await calculateNatalChart(birthData);
       
-      console.log('✅ Расчет завершен успешно!');
-      console.log('📊 Результаты:', {
+      console.log(' Расчет завершен успешно!');
+      console.log(' Результаты:', {
         планет: chartData.planets.length,
         домов: chartData.houses.length,
         аспектов: chartData.aspects.length
@@ -173,7 +173,7 @@ export default function BirthDataScreen({ navigation }: any) {
       );
     } catch (error: any) {
       setIsCalculating(false);
-      console.error('❌ Ошибка в расчетах:', error);
+      console.error(' Ошибка в расчетах:', error);
       
       let errorMessage = 'Не удалось рассчитать натальную карту';
       if (error.message?.includes('network')) {
@@ -247,13 +247,13 @@ export default function BirthDataScreen({ navigation }: any) {
     <ScrollView style={styles.container}>
       {/* Хедер */}
       <View style={styles.header}>
-        <Text style={styles.title}>🎯 Введите данные о рождении</Text>
+        <Text style={styles.title}> Введите данные о рождении</Text>
       </View>
 
       {!apiAvailable && (
         <View style={styles.warningBox}>
           <Text style={styles.warningText}>
-            ⚠️ Поиск городов временно недоступен. Используются базовые города.
+             Поиск городов временно недоступен. Используются базовые города.
           </Text>
         </View>
       )}
@@ -265,7 +265,7 @@ export default function BirthDataScreen({ navigation }: any) {
         onPress={() => setShowDatePicker(true)}
       >
         <Text style={styles.dateButtonText}>
-          📅 {birthData.date.toLocaleDateString('ru-RU')}
+           {birthData.date.toLocaleDateString('ru-RU')}
         </Text>
         <Text style={styles.dateHint}>Нажмите чтобы выбрать дату</Text>
       </TouchableOpacity>
@@ -279,6 +279,8 @@ export default function BirthDataScreen({ navigation }: any) {
           maximumDate={new Date()}
           minimumDate={new Date(1900, 0, 1)}
           locale="ru-RU"
+          textColor="#FFFFFF" 
+          themeVariant="dark" 
         />
       )}
       
@@ -301,7 +303,7 @@ export default function BirthDataScreen({ navigation }: any) {
         onPress={() => setShowCitySearch(true)}
       >
         <Text style={styles.cityInputText}>
-          🏙️ {birthData.city}
+           {birthData.city}
         </Text>
         <Text style={styles.cityHint}>Нажмите чтобы выбрать город</Text>
       </TouchableOpacity>
@@ -333,10 +335,10 @@ export default function BirthDataScreen({ navigation }: any) {
           {isCalculating ? (
             <View style={styles.calculatingContainer}>
               <ActivityIndicator size="small" color="#fff" />
-              <Text style={styles.calculateButtonText}>⏳ Расчет...</Text>
+              <Text style={styles.calculateButtonText}> Расчет...</Text>
             </View>
           ) : (
-            <Text style={styles.calculateButtonText}>✨ Рассчитать натальную карту</Text>
+            <Text style={styles.calculateButtonText}>Рассчитать натальную карту</Text>
           )}
         </TouchableOpacity>
       </View>
@@ -346,14 +348,14 @@ export default function BirthDataScreen({ navigation }: any) {
         style={styles.historyButton}
         onPress={() => navigation.navigate('History')}
       >
-        <Text style={styles.historyButtonText}>📚 История моих расчетов</Text>
+        <Text style={styles.historyButtonText}>История моих расчетов</Text>
       </TouchableOpacity>
 
       <TouchableOpacity 
         style={styles.profileButton}
         onPress={() => navigation.navigate('Profile')}
       >
-        <Text style={styles.profileButtonText}>👤 Мой профиль</Text>
+        <Text style={styles.profileButtonText}>Мой профиль</Text>
       </TouchableOpacity>
 
       {/* Модальное окно поиска городов */}
@@ -365,7 +367,7 @@ export default function BirthDataScreen({ navigation }: any) {
       >
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>🌍 Выберите город</Text>
+            <Text style={styles.modalTitle}> Выберите город</Text>
             <TouchableOpacity 
               style={styles.closeButton}
               onPress={() => setShowCitySearch(false)}
@@ -390,7 +392,7 @@ export default function BirthDataScreen({ navigation }: any) {
               style={styles.locationButton}
               onPress={useCurrentLocation}
             >
-              <Text style={styles.locationButtonText}>📍 Мое местоположение</Text>
+              <Text style={styles.locationButtonText}> Мое местоположение</Text>
             </TouchableOpacity>
           </View>
 

@@ -85,7 +85,7 @@ export default function EmailVerificationScreen({ navigation }: any) {
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>📧 Подтверждение Email</Text>
+        <Text style={styles.title}> Подтверждение Email</Text>
         <TouchableOpacity 
           style={styles.profileButton}
           onPress={() => navigation.navigate('Profile')}
@@ -96,7 +96,7 @@ export default function EmailVerificationScreen({ navigation }: any) {
 
       <View style={styles.content}>
         <View style={styles.iconContainer}>
-          <Text style={styles.icon}>✉️</Text>
+          <Text style={styles.icon}></Text>
         </View>
 
         <Text style={styles.mainText}>
@@ -124,7 +124,7 @@ export default function EmailVerificationScreen({ navigation }: any) {
           style={styles.emailButton}
           onPress={handleOpenEmailApp}
         >
-          <Text style={styles.emailButtonText}>📨 Открыть приложение почты</Text>
+          <Text style={styles.emailButtonText}>Открыть приложение почты</Text>
         </TouchableOpacity>
 
         <TouchableOpacity 
@@ -136,7 +136,7 @@ export default function EmailVerificationScreen({ navigation }: any) {
             <ActivityIndicator color="#fff" />
           ) : (
             <Text style={styles.checkButtonText}>
-              🔄 Проверить подтверждение
+               Проверить подтверждение
             </Text>
           )}
         </TouchableOpacity>
@@ -150,7 +150,7 @@ export default function EmailVerificationScreen({ navigation }: any) {
             <ActivityIndicator color={colors.primary} />
           ) : (
             <Text style={styles.resendButtonText}>
-              📤 Отправить письмо повторно
+              Отправить письмо повторно
             </Text>
           )}
         </TouchableOpacity>
@@ -159,7 +159,7 @@ export default function EmailVerificationScreen({ navigation }: any) {
           style={styles.logoutButton}
           onPress={handleLogout}
         >
-          <Text style={styles.logoutButtonText}>🚪 Выйти и войти с другим email</Text>
+          <Text style={styles.logoutButtonText}> Выйти и войти с другим email</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>

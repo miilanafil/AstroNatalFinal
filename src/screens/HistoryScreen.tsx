@@ -62,10 +62,10 @@ export default function HistoryScreen({ navigation }: any) {
           birthData: item.birthData 
         })}
       >
-        <Text style={styles.chartName}>📊 {item.chartName}</Text>
-        <Text style={styles.chartDate}>📅 {displayDate()}</Text>
+        <Text style={styles.chartName}> {item.chartName}</Text>
+        <Text style={styles.chartDate}>{displayDate()}</Text>
         <Text style={styles.chartInfo}>
-          🏙️ {item.birthData.city}, ⏰ {item.birthData.time}
+           {item.birthData.city},  {item.birthData.time}
         </Text>
       </TouchableOpacity>
     );
@@ -84,7 +84,7 @@ export default function HistoryScreen({ navigation }: any) {
     <View style={styles.container}>
       {/* Хедер */}
       <View style={styles.header}>
-        <Text style={styles.title}>📚 История расчетов</Text>
+        <Text style={styles.title}>История расчетов</Text>
         <TouchableOpacity 
           style={styles.profileButton}
           onPress={() => navigation.navigate('Profile')}
@@ -95,7 +95,7 @@ export default function HistoryScreen({ navigation }: any) {
       
       {charts.length === 0 ? (
         <View style={styles.empty}>
-          <Text style={styles.emptyText}>📭 У вас пока нет сохраненных расчетов</Text>
+          <Text style={styles.emptyText}> У вас пока нет сохраненных расчетов</Text>
           <Text style={styles.emptySubtext}>
             Рассчитайте свою первую натальную карту!
           </Text>
@@ -103,7 +103,7 @@ export default function HistoryScreen({ navigation }: any) {
             style={styles.calculateButton}
             onPress={() => navigation.navigate('BirthData')}
           >
-            <Text style={styles.calculateButtonText}>✨ Рассчитать карту</Text>
+            <Text style={styles.calculateButtonText}>Рассчитать карту</Text>
           </TouchableOpacity>
         </View>
       ) : (

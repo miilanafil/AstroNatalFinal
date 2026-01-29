@@ -3,13 +3,13 @@ import { BirthData, ChartData } from '../types';
 export const calculateRealNatalChart = async (
   birthData: BirthData
 ): Promise<ChartData> => {
-  console.log('🔄 Начинаем расчет натальной карты...');
+  console.log(' Начинаем расчет натальной карты...');
   
   try {
     const { calculateAccurateNatalChart } = await import('./accurateAstroCalculations');
     return await calculateAccurateNatalChart(birthData);
   } catch (error) {
-    console.warn('⚠️ Точные расчеты недоступны:', error);
+    console.warn(' Точные расчеты недоступны:', error);
     return calculateImprovedChart(birthData);
   }
 };

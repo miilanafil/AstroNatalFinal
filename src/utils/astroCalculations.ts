@@ -45,15 +45,15 @@ const calculateAspects = (planets: PlanetPosition[]): string[] => {
       const minAngle = Math.min(angle, 360 - angle);
       
       if (minAngle < 8) {
-        aspects.push(`🗿 ${planets[i].name} соединение ${planets[j].name}`);
+        aspects.push(` ${planets[i].name} соединение ${planets[j].name}`);
       } else if (Math.abs(minAngle - 60) < 5) {
-        aspects.push(`⚡ ${planets[i].name} секстиль ${planets[j].name}`);
+        aspects.push(` ${planets[i].name} секстиль ${planets[j].name}`);
       } else if (Math.abs(minAngle - 90) < 5) {
-        aspects.push(`⬛ ${planets[i].name} квадрат ${planets[j].name}`);
+        aspects.push(` ${planets[i].name} квадрат ${planets[j].name}`);
       } else if (Math.abs(minAngle - 120) < 5) {
-        aspects.push(`🔺 ${planets[i].name} трин ${planets[j].name}`);
+        aspects.push(` ${planets[i].name} трин ${planets[j].name}`);
       } else if (Math.abs(minAngle - 180) < 5) {
-        aspects.push(`⚖️ ${planets[i].name} оппозиция ${planets[j].name}`);
+        aspects.push(` ${planets[i].name} оппозиция ${planets[j].name}`);
       }
     }
   }

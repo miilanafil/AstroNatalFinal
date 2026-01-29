@@ -36,17 +36,17 @@ export const isSwissEphAvailable = (): boolean => {
 export const setupSwissEph = async (): Promise<boolean> => {
   try {
     if (isSwissEphAvailable()) {
-      console.log('✅ Swiss Ephemeris уже инициализирован');
+      console.log(' Swiss Ephemeris уже инициализирован');
       return true;
     }
     
-    console.log('⚠️ Swiss Ephemeris не найден, создаем fallback функции');
+    console.log(' Swiss Ephemeris не найден, создаем fallback функции');
     
     createFallbackFunctions();
     
     return false;
   } catch (error) {
-    console.error('❌ Ошибка настройки Swiss Ephemeris:', error);
+    console.error(' Ошибка настройки Swiss Ephemeris:', error);
     createFallbackFunctions();
     return false;
   }
@@ -56,7 +56,7 @@ export const setupSwissEph = async (): Promise<boolean> => {
 export const createFallbackFunctions = () => {
   if (!globalThis.swe_calc_ut) {
     globalThis.swe_calc_ut = (julianDay: number, planetCode: number): SwissEphResult => {
-      console.log(`📊 Fallback расчет для планеты ${planetCode}`);
+      console.log(` Fallback расчет для планеты ${planetCode}`);
       
       const timeFactor = (julianDay - 2451545.0) / 36525;
       
@@ -95,7 +95,7 @@ export const createFallbackFunctions = () => {
       lon: number, 
       hsys: string
     ): HouseResult => {
-      console.log('🏠 Fallback расчет домов');
+      console.log(' Fallback расчет домов');
       
       const T = (julianDay - 2451545.0) / 36525;
       const theta0 = 280.46061837 + 360.98564736629 * (julianDay - 2451545.0);
@@ -120,7 +120,7 @@ export const createFallbackFunctions = () => {
   
   if (!globalThis.swe_set_ephe_path) {
     globalThis.swe_set_ephe_path = (path: string): void => {
-      console.log(`📁 Установлен путь к эфемеридам: ${path || 'по умолчанию'}`);
+      console.log(` Установлен путь к эфемеридам: ${path || 'по умолчанию'}`);
     };
   }
   

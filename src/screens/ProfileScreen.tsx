@@ -45,7 +45,7 @@ export default function ProfileScreen() {
       } else if (profile) {
         setUserProfile(profile);
         
-        // Загрузка статистики (можно добавить реальную статистику из Firestore)
+        
         setStats({
           totalCalculations: Math.floor(Math.random() * 20) + 1, // Временные данные
           lastCalculation: new Date(),

@@ -61,7 +61,7 @@ const PLANET_INFLUENCE: {[key: string]: string} = {
  * Генерирует полный анализ личности на основе натальной карты
  */
 export const generatePersonalityReport = (planets: PlanetPosition[]): PersonalityReport => {
-    console.log('🧠 Генерируем анализ личности...');
+    console.log(' Генерируем анализ личности...');
     
     // 1. Анализируем баланс элементов
     const elementBalance = analyzeElements(planets);
@@ -102,7 +102,7 @@ const analyzeElements = (planets: PlanetPosition[]): ElementBalance => {
     planets.forEach(planet => {
         const element = SIGN_TO_ELEMENT[planet.sign];
         if (element) {
-            // Исправление ошибки TypeScript
+           
             if (element === 'огонь') {
                 elements.огонь += getPlanetWeight(planet.name);
             } else if (element === 'земля') {

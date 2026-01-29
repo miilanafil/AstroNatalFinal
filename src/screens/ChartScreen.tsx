@@ -103,7 +103,7 @@ const ChartScreen = ({ route, navigation }: any) => {
             </View>
             
             <View style={styles.interpretationContainer}>
-              <Text style={styles.interpretationTitle}>📖 Значение:</Text>
+              <Text style={styles.interpretationTitle}>Значение:</Text>
               <Text style={styles.interpretationText}>
                 {interpretation.description}
               </Text>
@@ -123,7 +123,7 @@ const ChartScreen = ({ route, navigation }: any) => {
               
               {interpretation.advice && (
                 <View style={styles.adviceContainer}>
-                  <Text style={styles.adviceTitle}>💡 Практический совет:</Text>
+                  <Text style={styles.adviceTitle}>Практический совет:</Text>
                   <Text style={styles.adviceText}>{interpretation.advice}</Text>
                 </View>
               )}
@@ -155,7 +155,7 @@ const ChartScreen = ({ route, navigation }: any) => {
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>✨ 3D Натальная карта</Text>
+        <Text style={styles.title}>Натальная карта</Text>
         <TouchableOpacity 
           style={styles.profileButton}
           onPress={() => navigation.navigate('Profile')}
@@ -208,7 +208,7 @@ const ChartScreen = ({ route, navigation }: any) => {
 
       {/* Ключевые положения */}
       <View style={styles.quickOverview}>
-        <Text style={styles.sectionTitle}>🎯 Планеты в карте</Text>
+        <Text style={styles.sectionTitle}>Планеты в карте</Text>
         <View style={styles.planetGrid}>
           {chartData.planets.slice(0, 6).map(renderPlanetPill)}
           {chartData.planets.slice(6).map(renderPlanetPill)}
@@ -217,13 +217,13 @@ const ChartScreen = ({ route, navigation }: any) => {
 
       {/* Детали карты */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>🪐 Детальная информация</Text>
+        <Text style={styles.sectionTitle}>Детальная информация</Text>
         {chartData.planets.map(renderPlanetCard)}
       </View>
 
       {/* Данные рождения */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>📅 Данные рождения</Text>
+        <Text style={styles.sectionTitle}>Данные рождения</Text>
         <View style={styles.dataGrid}>
           <View style={styles.dataItem}>
             <Text style={styles.dataLabel}>Дата</Text>
@@ -243,7 +243,7 @@ const ChartScreen = ({ route, navigation }: any) => {
       {/* Аспекты */}
       {chartData.aspects && chartData.aspects.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>💫 Аспекты</Text>
+          <Text style={styles.sectionTitle}>Аспекты</Text>
           {chartData.aspects.map((aspect: string, index: number) => (
             <View key={index} style={styles.aspectItem}>
               <Text style={styles.aspectText}>• {aspect}</Text>
@@ -261,7 +261,7 @@ const ChartScreen = ({ route, navigation }: any) => {
             navigation.goBack();
           }}
         >
-          <Text style={styles.saveButtonText}>💾 Сохранить карту</Text>
+          <Text style={styles.saveButtonText}>Сохранить карту</Text>
         </TouchableOpacity>
         
         <TouchableOpacity 
@@ -271,14 +271,14 @@ const ChartScreen = ({ route, navigation }: any) => {
             console.log('Поделиться картой');
           }}
         >
-          <Text style={styles.shareButtonText}>📤 Поделиться</Text>
+          <Text style={styles.shareButtonText}>Поделиться</Text>
         </TouchableOpacity>
       </View>
       
       {/* Подсказка */}
       <View style={styles.hint}>
         <Text style={styles.hintText}>
-          💡 Вращайте 3D карту движением пальца, используйте +/- для зума
+           Вращайте 3D карту движением пальца, используйте +/- для зума
         </Text>
       </View>
     </ScrollView>
@@ -328,11 +328,11 @@ const createStyles = (colors: any) => StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 12,
     elevation: 5,
-    height: 420, // 👈 Фиксированная высота
+    height: 420, //  Фиксированная высота
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 10,
-    overflow: 'hidden', // 👈 Важно!
+    overflow: 'hidden', //  Важно!
   },
   selectedPlanetInfo: {
     backgroundColor: 'rgba(15, 15, 30, 0.95)',

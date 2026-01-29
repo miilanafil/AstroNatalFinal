@@ -242,7 +242,7 @@ export default function AuthScreen({ navigation }: any) {
             <View style={styles.header}>
               <View>
                 <Text style={styles.title}>
-                  {isLogin ? '🌌 Добро пожаловать' : '✨ Создать аккаунт'}
+                  {isLogin ? ' Добро пожаловать' : 'Создать аккаунт'}
                 </Text>
                 <Text style={styles.subtitle}>
                   {isLogin ? 'Войдите в свою космическую карту' : 'Начните ваше астрологическое путешествие'}

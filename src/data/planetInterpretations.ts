@@ -1,5 +1,4 @@
-// ПОЛНАЯ база данных толкований "Планета в Знаке"
-// 10 планет × 12 знаков = 120 толкований
+
 
 export interface PlanetInterpretation {
     planet: string;

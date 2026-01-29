@@ -39,7 +39,6 @@ export const saveChartCalculation = async (
       return { id: null, error: 'Пользователь не авторизован' };
     }
 
-    // ИСПРАВЛЕНО: переименовал переменную чтобы избежать конфликта
     const chartDocument = {
       userId: user.uid,
       chartName,
@@ -47,8 +46,7 @@ export const saveChartCalculation = async (
         ...birthData,
         date: birthData.date.toISOString()
       },
-      chartData, // используем параметр chartData
-      tags,
+      chartData, 
       isFavorite: false,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
@@ -91,10 +89,10 @@ export const getUserCharts = async (): Promise<{ charts: SavedChart[]; error: st
       } as SavedChart;
     });
 
-    console.log(`📊 Загружено ${charts.length} карт`);
+    console.log(` Загружено ${charts.length} карт`);
     return { charts, error: null };
   } catch (error: any) {
-    console.error('❌ Ошибка загрузки:', error);
+    console.error(' Ошибка загрузки:', error);
     return { charts: [], error: error.message };
   }
 };
